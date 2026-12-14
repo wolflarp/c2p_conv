@@ -8,3 +8,11 @@ eframe = { version = "0.38.0", features = ["glow"] }
 egui_extras = { version = "0.38.0", features = ["image"] }
 image = "0.25.10"
 rfd = "0.18.0"
+
+[profile.release0]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
