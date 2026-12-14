@@ -1,0 +1,120 @@
+use eframe::{NativeOptions, egui::{
+    Align, Button, CentralPanel, ComboBox, Direction, Image, Layout, Panel, TextEdit, ViewportBuilder, Widget, include_image
+}};
+use rfd::FileDialog;
+
+#[derive(Default, PartialEq, Eq)]
+enum ImageSize {
+    #[default]
+    SqFit,
+    SqStretch,
+    Original,
+    CalcScreen
+}
+
+const DIALOG_FILTER: &[&str] = &[
+    "jpeg", "png", "gif", "webp", "bmp",
+    "tiff", "ico", "avif", "tga", "dds",
+    "exr", "hdr", "qoi", "pnm", "ff"
+];
+
+#[derive(Default)]
+struct AppState {
+    load_path: String,
+    img_size: ImageSize
+}
+
+impl eframe::App for AppState {
+    fn ui(&mut self, ui: &mut eframe::egui::Ui, _frame: &mut eframe::Frame) {
+        Panel::left("lpanel").exact_size(250.0).resizable(false).show(ui, |ui| {
+            ui.with_layout(Layout::top_down_justified(Align::Center), |ui| {
+                ui.add_space(10.0);
+                ui.heading("C2P image converter");
+                ui.add_space(10.0);
+
+                TextEdit::singleline(&mut self.load_path)
+                    .hint_text("Set load path directly..")
+                    .ui(ui);
+
+                if ui.button("Browse...").clicked() {
+                    let opened = FileDialog::new()
+                        .add_filter("Image", DIALOG_FILTER)
+                        .pick_file();
+
+                    match opened {
+                        Some(path) => { self.load_path = path.into_string().unwrap(); },
+                        None => { println!("cancelled opening"); }
+                    }
+                }
+
+                ui.add_space(10.0);
+
+                ComboBox::new("size_combo", "Image size")
+                    .selected_text(match self.img_size {
+                        ImageSize::SqFit => "Square (fit)",
+                        ImageSize::SqStretch => "Square (stretch)",
+                        ImageSize::Original => "Original size",
+                        ImageSize::CalcScreen => "320 x 528"
+                    }) // hook up to selected value
+                    .show_ui(ui, |ui| 
+                {
+                    ui.selectable_value(&mut self.img_size, ImageSize::SqFit, "Square (fit)");
+                    ui.selectable_value(&mut self.img_size, ImageSize::SqStretch, "Square (stretch)");
+                    ui.selectable_value(&mut self.img_size, ImageSize::Original, "Original size (may not be 1:1)");
+                    ui.selectable_value(&mut self.img_size, ImageSize::CalcScreen, "320 x 528"); // fx-CP400 screen res
+                });
+
+                ui.add_space(10.0);
+
+                ui.add_enabled(false, Button::new("Image editor (wip)"));
+
+                ui.add_space(10.0);
+
+                if ui.button("Load").clicked() {
+                    println!("loading {}", self.load_path);
+                }
+
+                if ui.button("Save").clicked() {
+                    let opened = FileDialog::new()
+                        .add_filter("Image", DIALOG_FILTER)
+                        .save_file();
+
+                    match opened {
+                        Some(path) => { println!("save {path:?}"); },
+                        None => { println!("cancelled saving"); }
+                    }
+                }
+            });
+        });
+
+        CentralPanel::default().show(ui, |ui| {
+            ui.with_layout(Layout::centered_and_justified(Direction::TopDown), |ui| {
+                Image::new(include_image!("placeholder.png")).ui(ui);
+            });
+        });
+    }
+}
+
+fn main() {
+    let vp = ViewportBuilder {
+        resizable: Some(false),
+        ..Default::default()
+    };
+
+    let ntops = NativeOptions {
+        renderer: eframe::Renderer::Glow,
+        viewport: vp,
+        ..Default::default()
+    };
+
+    eframe::run_native(
+        "c2pconv", 
+        ntops, 
+        Box::new(|cc| {
+            egui_extras::install_image_loaders(&cc.egui_ctx);
+
+            let app = AppState::default();
+            Ok(Box::new(app))
+        })
+    ).expect("nooo it fail");
+}

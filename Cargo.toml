@@ -1,0 +1,10 @@
+[package]
+name = "c2p_conv"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = { version = "0.38.0", features = ["glow"] }
+egui_extras = { version = "0.38.0", features = ["image"] }
+image = "0.25.10"
+rfd = "0.18.0"
