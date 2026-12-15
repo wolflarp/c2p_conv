@@ -1,5 +1,7 @@
+use std::path::Path;
+
 use eframe::{NativeOptions, egui::{
-    Align, Button, CentralPanel, ComboBox, Direction, Image, Layout, Panel, TextEdit, ViewportBuilder, Widget, include_image
+    Align, Button, CentralPanel, Color32, ComboBox, Direction, Image, Layout, Panel, RichText, TextEdit, ViewportBuilder, Widget, include_image
 }};
 use rfd::FileDialog;
 
@@ -21,6 +23,8 @@ const DIALOG_FILTER: &[&str] = &[
 #[derive(Default)]
 struct AppState {
     load_path: String,
+    path_invalid: bool,
+
     img_size: ImageSize
 }
 
@@ -32,9 +36,17 @@ impl eframe::App for AppState {
                 ui.heading("C2P image converter");
                 ui.add_space(10.0);
 
-                TextEdit::singleline(&mut self.load_path)
+                let edit = TextEdit::singleline(&mut self.load_path)
                     .hint_text("Set load path directly..")
                     .ui(ui);
+
+                if edit.lost_focus() {
+                    self.path_invalid = !Path::new(&self.load_path).is_file();
+                }
+
+                if self.path_invalid {
+                    ui.label(RichText::new("File doesn't exist!").color(Color32::RED));
+                }
 
                 if ui.button("Browse...").clicked() {
                     let opened = FileDialog::new()
@@ -70,7 +82,7 @@ impl eframe::App for AppState {
 
                 ui.add_space(10.0);
 
-                if ui.button("Load").clicked() {
+                if ui.add_enabled(!self.path_invalid, Button::new("Load")).clicked() {
                     println!("loading {}", self.load_path);
                 }
 
