@@ -91,7 +91,7 @@ impl eframe::App for AppState {
 
                 if ui.button("Save").clicked() {
                     let opened = FileDialog::new()
-                        .add_filter("Image", DIALOG_FILTER)
+                        .add_filter("Output", &["c2p"])
                         .save_file();
 
                     match opened {
@@ -149,7 +149,7 @@ fn main() {
     };
 
     eframe::run_native(
-        "c2pconv", 
+        "c2pconv",
         ntops, 
         Box::new(|cc| {
             egui_extras::install_image_loaders(&cc.egui_ctx);
