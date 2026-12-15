@@ -1,8 +1,9 @@
 use std::path::Path;
 
 use eframe::{NativeOptions, egui::{
-    Align, Button, CentralPanel, Color32, ComboBox, Direction, Image, Layout, Panel, RichText, TextEdit, ViewportBuilder, Widget, include_image
+    Align, Button, CentralPanel, Color32, ColorImage, ComboBox, Context, Direction, Layout, Panel, RichText, TextEdit, TextureHandle, TextureOptions, ViewportBuilder, Widget, include_image, load::SizedTexture, vec2
 }};
+use image::RgbImage;
 use rfd::FileDialog;
 
 #[derive(Default, PartialEq, Eq)]
@@ -25,6 +26,8 @@ struct AppState {
     load_path: String,
     path_invalid: bool,
 
+    img_data: RgbImage,
+    img_handle: Option<TextureHandle>,
     img_size: ImageSize
 }
 
@@ -83,7 +86,7 @@ impl eframe::App for AppState {
                 ui.add_space(10.0);
 
                 if ui.add_enabled(!self.path_invalid, Button::new("Load")).clicked() {
-                    println!("loading {}", self.load_path);
+                    self.load_image(ui.ctx()).unwrap();
                 }
 
                 if ui.button("Save").clicked() {
@@ -101,9 +104,35 @@ impl eframe::App for AppState {
 
         CentralPanel::default().show(ui, |ui| {
             ui.with_layout(Layout::centered_and_justified(Direction::TopDown), |ui| {
-                Image::new(include_image!("placeholder.png")).ui(ui);
+                if let Some(tex) = &self.img_handle {
+                    ui.image(SizedTexture::new(tex.id(), vec2(512.0, 512.0)));
+                } else {
+                    ui.image(include_image!("placeholder.png"));
+                }
             });
         });
+    }
+}
+
+impl AppState {
+    fn load_image(&mut self, ctx: &Context) -> Result<(), Box<dyn std::error::Error>> {
+        println!("loading {}", self.load_path);
+
+        let img_buf = image::ImageReader::open(&self.load_path)?
+                        .with_guessed_format()?
+                        .decode()?
+                        .to_rgb8();
+
+        let tex = ctx.load_texture(
+            "preview_texture",
+            ColorImage::from_rgb([img_buf.width() as _, img_buf.height() as _], &img_buf),
+            TextureOptions::LINEAR
+        );
+
+        self.img_data = img_buf;
+        self.img_handle = Some(tex);
+
+        Ok(())
     }
 }
 
