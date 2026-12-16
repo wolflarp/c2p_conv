@@ -74,23 +74,28 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
 
             ui.add_space(10.0);
 
-            if ui.add_enabled(!app.path_invalid && app.path_validated_once, Button::new("Load")).clicked() {
-                app.load_image(ui.ctx()).unwrap();
-            }
-
-            if ui.button("Save").clicked() {
-                let opened = FileDialog::new()
-                    .add_filter("Output", &["c2p"])
-                    .save_file();
-
-                match opened {
-                    Some(path) => {
-                        println!("save {}", path.to_string_lossy());
-                        app.save_image(&path.to_string_lossy());
-                    },
-                    None => { println!("cancelled saving"); }
+            ui.add_enabled_ui(!app.path_invalid && app.path_validated_once, |ui| {
+                if ui.button("Load").clicked() {
+                    app.load_image(ui.ctx()).unwrap();
+                    app.path_loaded_once = true;
                 }
-            }
+            });
+
+            ui.add_enabled_ui(!app.path_invalid && app.path_validated_once && app.path_loaded_once, |ui| {
+                if ui.button("Save").clicked() {
+                    let opened = FileDialog::new()
+                        .add_filter("Output", &["c2p"])
+                        .save_file();
+
+                    match opened {
+                        Some(path) => {
+                            println!("save {}", path.to_string_lossy());
+                            app.save_image(&path.to_string_lossy());
+                        },
+                        None => { println!("cancelled saving"); }
+                    }
+                }
+            });
         });
     });
 }

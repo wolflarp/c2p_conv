@@ -21,6 +21,7 @@ struct AppState {
     load_path: String,
     path_invalid: bool,
     path_validated_once: bool,
+    path_loaded_once: bool,
 
     img_data: RgbImage,
     img_handle: Option<TextureHandle>,
