@@ -42,7 +42,7 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
 
                 match opened {
                     Some(path) => { 
-                        app.load_path = path.into_string().unwrap();
+                        app.load_path = path.to_string_lossy().into_owned();
                         app.path_validated_once = true;
                     },
                     None => { println!("cancelled opening"); }
