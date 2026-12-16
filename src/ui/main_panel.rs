@@ -84,7 +84,10 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
                     .save_file();
 
                 match opened {
-                    Some(path) => { println!("save {path:?}"); },
+                    Some(path) => {
+                        println!("save {}", path.to_string_lossy());
+                        app.save_image(&path.to_string_lossy());
+                    },
                     None => { println!("cancelled saving"); }
                 }
             }

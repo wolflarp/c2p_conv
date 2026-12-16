@@ -1,5 +1,8 @@
 mod ui;
+mod c2p;
 pub mod enums;
+
+use std::{fs::File, io::Write};
 
 use eframe::{
     NativeOptions,
@@ -65,6 +68,20 @@ impl AppState {
         self.img_handle = Some(tex);
 
         Ok(())
+    }
+
+    pub fn save_image(&self, path: &str) {
+        let bytes = self.img_data.clone();
+        let bytes = c2p::convert::to_rgb565(&bytes.into_raw());
+        let bytes = c2p::convert::compress(&bytes);
+
+        let mut file = File::create(path).expect("couldnt create file");
+        file.write(&c2p::file::header(bytes.len() as u32, self.img_data.width(), self.img_data.width()))
+            .expect("couldnt write file header");
+        
+        file.write(&bytes).expect("couldnt write pixel data");
+
+        file.write(&c2p::file::footer()).expect("couldnt write file footer");
     }
 }
 
