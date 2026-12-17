@@ -15,5 +15,5 @@ Casio .c2p image (for fx-CP400) converter written in rust with eframe
 4. Copy the .c2p file onto the drive
 
 <sub>
-  (note that this is very early in development and supports basically nothing except basic conversion as of now)
+  (note that this is very early in development and alot of features are still in wip as of now, if you find any bugs or crashes pls report them thanks)
 </sub>
