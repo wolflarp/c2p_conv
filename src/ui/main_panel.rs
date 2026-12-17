@@ -51,21 +51,15 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
 
             ui.add_space(10.0);
 
-            ui.add_enabled_ui(false, |ui| {
-                ComboBox::new("size_combo", "Image size (wip)")
-                    .selected_text(match app.img_size {
-                        ImageSize::SqFit => "Square (fit)",
-                        ImageSize::SqStretch => "Square (stretch)",
-                        ImageSize::Original => "Original size",
-                        ImageSize::CalcScreen => "320 x 528"
-                    }) // hook up to selected value
-                    .show_ui(ui, |ui| 
-                {
-                    ui.selectable_value(&mut app.img_size, ImageSize::SqFit, "Square (fit)");
-                    ui.selectable_value(&mut app.img_size, ImageSize::SqStretch, "Square (stretch)");
-                    ui.selectable_value(&mut app.img_size, ImageSize::Original, "Original size (may not be 1:1)");
-                    ui.selectable_value(&mut app.img_size, ImageSize::CalcScreen, "320 x 528"); // fx-CP400 screen res
-                });
+            ComboBox::new("size_combo", "Image size")
+                .selected_text(match app.img_size {
+                    ImageSize::Fit => "Fit (borders)",
+                    ImageSize::Stretch => "Stretch",
+                })
+                .show_ui(ui, |ui| 
+            {
+                ui.selectable_value(&mut app.img_size, ImageSize::Fit, "Fit (borders)");
+                ui.selectable_value(&mut app.img_size, ImageSize::Stretch, "Stretch");
             });
 
             ui.add_space(10.0);

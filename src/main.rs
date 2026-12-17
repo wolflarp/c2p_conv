@@ -74,8 +74,17 @@ impl AppState {
     pub fn save_image(&self, path: &str) {
         let bytes = self.img_data.clone();
         let bytes = c2p::convert::to_rgb565(&bytes.into_raw());
-        let (bytes, new_size) = c2p::transform::resize_to_bounds(&bytes, 
-            [self.img_data.width() as usize, self.img_data.height() as usize]);
+        
+        let (bytes, new_size) = match self.img_size {
+            ImageSize::Fit => {
+                c2p::transform::resize_fit(&bytes, [self.img_data.width() as usize, self.img_data.height() as usize])
+            }
+
+            ImageSize::Stretch => {
+                c2p::transform::resize_stretch(&bytes, [self.img_data.width() as usize, self.img_data.height() as usize])
+            }
+        };
+        
         let bytes = c2p::convert::compress(&bytes);
 
         let mut file = File::create(path).expect("couldnt create file");
