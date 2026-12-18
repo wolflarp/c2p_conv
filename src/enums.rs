@@ -1,6 +1,15 @@
-#[derive(Default, PartialEq, Eq)]
+#[derive(Default, PartialEq, Eq, Clone, Copy)]
 pub enum ImageSize {
     #[default]
     Fit,
     Stretch
+}
+
+impl From<ImageSize> for String {
+    fn from(value: ImageSize) -> Self {
+        match value {
+            ImageSize::Fit => String::from("Fit (borders)"),
+            ImageSize::Stretch => String::from("Stretch"),
+        }
+    }
 }
