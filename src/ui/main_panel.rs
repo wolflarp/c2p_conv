@@ -52,14 +52,12 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
             ui.add_space(10.0);
 
             ComboBox::new("size_combo", "Image size")
-                .selected_text(match app.img_size {
-                    ImageSize::Fit => "Fit (borders)",
-                    ImageSize::Stretch => "Stretch",
-                })
+                .selected_text(String::from(app.img_size))
                 .show_ui(ui, |ui| 
             {
-                ui.selectable_value(&mut app.img_size, ImageSize::Fit, "Fit (borders)");
-                ui.selectable_value(&mut app.img_size, ImageSize::Stretch, "Stretch");
+                for size in [ImageSize::Fit, ImageSize::Stretch] {
+                    ui.selectable_value(&mut app.img_size, size, String::from(size));
+                }
             });
 
             ui.add_space(10.0);
