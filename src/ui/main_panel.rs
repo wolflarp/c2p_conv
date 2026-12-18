@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use eframe::egui::{Align, Button, Color32, ComboBox, Layout, Panel, RichText, TextEdit, Ui, Widget};
+use eframe::egui::{Align, Button, Color32, ComboBox, Layout, Panel, RichText, TextEdit, Ui, Widget, vec2};
 use rfd::FileDialog;
 
 use crate::{AppState};
@@ -87,6 +87,33 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
                         None => { println!("cancelled saving"); }
                     }
                 }
+
+                ui.horizontal(|ui| {
+                    ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                        ui.spacing_mut().item_spacing = vec2(5.0, 0.0); // make the spacing look more unified
+
+                        if ui.button("ⓘ").clicked() {
+                            println!("open info panel");
+                        }
+
+                        let button = ui.add_sized(ui.available_size(), Button::new("Save to calculator"));
+                        if button.clicked() {
+                            // yes i know this is a mess please ignore it and yes it overwrites but im lazy
+                            if std::fs::exists(r#"D:\Picture\c2p files"#).unwrap_or(false) {
+                                let file_name = app.load_path.split(r#"\"#).last().unwrap_or("output");
+                                let file_name = file_name.split_once(".").unwrap_or((file_name, "")).0;
+
+                                let mut file_path = String::from(r#"D:\Picture\c2p files\"#);
+                                file_path.push_str(file_name);
+                                file_path.push_str(".c2p");
+
+                                app.save_image(&file_path);
+                            } else {
+                                println!("calculator not connected or Pictures folder not found");
+                            }
+                        }
+                    });
+                });
             });
         });
     });

@@ -97,6 +97,8 @@ impl AppState {
         file.write(&bytes).expect("couldnt write pixel data");
 
         file.write(&c2p::file::footer()).expect("couldnt write file footer");
+
+        println!("saved {:?}", path);
     }
 }
 
