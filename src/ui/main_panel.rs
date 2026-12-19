@@ -93,7 +93,7 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
                         ui.spacing_mut().item_spacing = vec2(5.0, 0.0); // make the spacing look more unified
 
                         if ui.button("ⓘ").clicked() {
-                            println!("open info panel");
+                            app.direct_save_info_open = true;
                         }
 
                         let button = ui.add_sized(ui.available_size(), Button::new("Save to calculator"));

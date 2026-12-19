@@ -27,12 +27,18 @@ struct AppState {
 
     img_data: RgbImage,
     img_handle: Option<TextureHandle>,
-    img_size: ImageSize
+    img_size: ImageSize,
+
+    direct_save_info_open: bool, // nice name
 }
 
 impl eframe::App for AppState {
     fn ui(&mut self, ui: &mut eframe::egui::Ui, _frame: &mut eframe::Frame) {
         ui::main_panel::ui(self, ui);
+
+        if self.direct_save_info_open {
+            ui::direct_save_info::show(self, ui);
+        }
 
         CentralPanel::default().show(ui, |ui| {
             ui.with_layout(Layout::centered_and_justified(Direction::TopDown), |ui| {
