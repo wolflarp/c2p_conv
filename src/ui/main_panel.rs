@@ -23,7 +23,7 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
                 .hint_text("Set load path directly..")
                 .ui(ui);
 
-            if edit.lost_focus() {
+            if edit.lost_focus() && !app.load_path.is_empty() {
                 app.path_invalid = !Path::new(&app.load_path).is_file();
                 
                 if !app.path_validated_once {
@@ -44,6 +44,7 @@ pub fn ui(app: &mut AppState, ui: &mut Ui) {
                     Some(path) => { 
                         app.load_path = path.to_string_lossy().into_owned();
                         app.path_validated_once = true;
+                        app.path_invalid = false;
                     },
                     None => { println!("cancelled opening"); }
                 }
