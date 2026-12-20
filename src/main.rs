@@ -7,10 +7,8 @@ pub mod enums;
 use std::{fs::File, io::Write};
 
 use eframe::{
-    NativeOptions,
-    egui::{
-        CentralPanel, ColorImage, Context, Direction, Layout, TextureHandle, TextureOptions,
-        ViewportBuilder, include_image, load::SizedTexture, vec2,
+    NativeOptions, egui::{
+        CentralPanel, ColorImage, Context, Direction, Layout, TextureHandle, TextureOptions, Vec2, ViewportBuilder, include_image, load::SizedTexture, vec2,
     },
 };
 
@@ -43,7 +41,20 @@ impl eframe::App for AppState {
         CentralPanel::default().show(ui, |ui| {
             ui.with_layout(Layout::centered_and_justified(Direction::TopDown), |ui| {
                 if let Some(tex) = &self.img_handle {
-                    ui.image(SizedTexture::new(tex.id(), vec2(512.0, 512.0)));
+                    let size: Vec2 = match self.img_size {
+                        ImageSize::Fit => { 
+                            fill_area(
+                                vec2(self.img_data.width() as f32, self.img_data.height() as f32), 
+                                ui.available_size()
+                            )
+                        },
+
+                        ImageSize::Stretch => { 
+                            fill_area(vec2(310.0, 401.0), ui.available_size())
+                        }
+                    };
+
+                    ui.image(SizedTexture::new(tex.id(), size));
                 } else {
                     ui.image(include_image!(r#"..\assets\placeholder.png"#));
                 }
@@ -106,6 +117,16 @@ impl AppState {
 
         println!("saved {:?}", path);
     }
+}
+
+fn fill_area(size: Vec2, area: Vec2) -> Vec2 {
+    let scale = (area.x as f32 / size.x as f32)
+        .min(area.y as f32 / size.y as f32);
+
+    let out_x = (size.x as f32 * scale).floor();
+    let out_y = (size.y as f32 * scale).floor();
+
+    vec2(out_x, out_y)
 }
 
 fn main() {
