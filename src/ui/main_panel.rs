@@ -6,6 +6,11 @@ use crate::AppState;
 pub fn ui(app: &mut AppState, ui: &mut Ui) {
     Panel::left("lpanel").exact_size(250.0).resizable(false).show(ui, |ui| {
         ui.with_layout(Layout::top_down_justified(Align::Center), |ui| {
+            ui.spacing_mut().slider_width = 
+                ui.available_width() - 
+                ui.spacing().interact_size.x -
+                5.0;
+
             ui.add_space(10.0);
             ui.heading("C2P image converter");
             ui.add_space(10.0);

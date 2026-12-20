@@ -26,6 +26,7 @@ struct AppState {
     img_data: RgbImage,
     img_handle: Option<TextureHandle>,
     img_size: ImageSize,
+    img_size_custom: Vec2,
 
     direct_save_info_open: bool, // nice name
 }
@@ -52,6 +53,10 @@ impl eframe::App for AppState {
                         ImageSize::Stretch => { 
                             fill_area(vec2(310.0, 401.0), ui.available_size())
                         }
+
+                        ImageSize::Custom => {
+                            fill_area(self.img_size_custom, ui.available_size())
+                        }
                     };
 
                     ui.image(SizedTexture::new(tex.id(), size));
@@ -66,6 +71,7 @@ impl eframe::App for AppState {
 impl AppState {
     pub fn new() -> Self {
         Self {
+            img_size_custom: vec2(310.0, 401.0),
             ..Default::default()
         }
     }
@@ -101,6 +107,10 @@ impl AppState {
 
             ImageSize::Stretch => {
                 c2p::transform::resize_stretch(&bytes, [self.img_data.width() as usize, self.img_data.height() as usize])
+            }
+
+            ImageSize::Custom => {
+                c2p::transform::resize_stretch(&bytes, [self.img_size_custom.x as usize, self.img_size_custom.y as usize])
             }
         };
         
