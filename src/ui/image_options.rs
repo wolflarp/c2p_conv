@@ -12,7 +12,10 @@ pub(super) fn size(app: &mut AppState, ui: &mut Ui) {
         });
 
     if app.img_size == ImageSize::Custom {
-        Slider::new(&mut app.img_size_custom.x, 1.0..=310.0).step_by(1.0).fixed_decimals(0).ui(ui);
-        Slider::new(&mut app.img_size_custom.y, 1.0..=401.0).step_by(1.0).fixed_decimals(0).ui(ui);
+        let x_max = (app.img_data.width() as f32).min(310.0);
+        let y_max = (app.img_data.height() as f32).min(401.0);
+
+        Slider::new(&mut app.img_size_custom.x, 1.0..=x_max).step_by(1.0).fixed_decimals(0).ui(ui);
+        Slider::new(&mut app.img_size_custom.y, 1.0..=y_max).step_by(1.0).fixed_decimals(0).ui(ui);
     }
 }
