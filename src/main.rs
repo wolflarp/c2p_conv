@@ -8,13 +8,14 @@ use std::{fs::File, io::Write};
 
 use eframe::{
     NativeOptions, egui::{
-        CentralPanel, ColorImage, Context, Direction, Layout, TextureHandle, TextureOptions, Vec2, ViewportBuilder, include_image, load::SizedTexture, vec2,
+        CentralPanel, ColorImage, Context, Direction, Layout, TextureHandle, TextureOptions, ViewportBuilder, include_image, load::SizedTexture, vec2,
     },
 };
 
 use image::RgbImage;
-
 use crate::enums::ImageSize;
+
+pub type Size = [usize; 2];
 
 #[derive(Default)]
 struct AppState {
@@ -26,7 +27,7 @@ struct AppState {
     img_data: RgbImage,
     img_handle: Option<TextureHandle>,
     img_size: ImageSize,
-    img_size_custom: Vec2,
+    img_size_custom: [usize; 2],
 
     direct_save_info_open: bool, // nice name
 }
@@ -42,24 +43,23 @@ impl eframe::App for AppState {
         CentralPanel::default().show(ui, |ui| {
             ui.with_layout(Layout::centered_and_justified(Direction::TopDown), |ui| {
                 if let Some(tex) = &self.img_handle {
-                    let size: Vec2 = match self.img_size {
+                    let available = [ui.available_width() as usize, ui.available_height() as usize];
+
+                    let size: Size = match self.img_size {
                         ImageSize::Fit => { 
-                            fill_area(
-                                vec2(self.img_data.width() as f32, self.img_data.height() as f32), 
-                                ui.available_size()
-                            )
+                            fill_area([self.img_data.width() as usize, self.img_data.height() as usize], available)
                         },
 
                         ImageSize::Stretch => { 
-                            fill_area(vec2(310.0, 401.0), ui.available_size())
+                            fill_area([310, 401], available)
                         }
 
                         ImageSize::Custom => {
-                            fill_area(self.img_size_custom, ui.available_size())
+                            fill_area(self.img_size_custom, available)
                         }
                     };
 
-                    ui.image(SizedTexture::new(tex.id(), size));
+                    ui.image(SizedTexture::new(tex.id(), vec2(size[0] as f32, size[1] as f32)));
                 } else {
                     ui.image(include_image!(r#"..\assets\placeholder.png"#));
                 }
@@ -71,7 +71,7 @@ impl eframe::App for AppState {
 impl AppState {
     pub fn new() -> Self {
         Self {
-            img_size_custom: vec2(310.0, 401.0),
+            img_size_custom: [310, 401],
             ..Default::default()
         }
     }
@@ -116,7 +116,8 @@ impl AppState {
             }
 
             ImageSize::Custom => {
-                let clamped = [self.img_size_custom.x.min(310.0) as usize, self.img_size_custom.y.min(401.0) as usize];
+                let clamped = [self.img_size_custom[0].min(310), self.img_size_custom[1].min(401)];
+
                 c2p::transform::resize_stretch_custom(
                     &bytes, 
                     [self.img_data.width() as usize, self.img_data.height() as usize], 
@@ -142,14 +143,14 @@ impl AppState {
     }
 }
 
-fn fill_area(size: Vec2, area: Vec2) -> Vec2 {
-    let scale = (area.x as f32 / size.x as f32)
-        .min(area.y as f32 / size.y as f32);
+fn fill_area(size: Size, area: Size) -> Size {
+    let scale = (area[0] as f32 / size[0] as f32)
+        .min(area[1] as f32 / size[1] as f32);
 
-    let out_x = (size.x as f32 * scale).floor();
-    let out_y = (size.y as f32 * scale).floor();
+    let out_x = (size[0] as f32 * scale).floor();
+    let out_y = (size[1] as f32 * scale).floor();
 
-    vec2(out_x, out_y)
+    [out_x as usize, out_y as usize]
 }
 
 fn main() {
