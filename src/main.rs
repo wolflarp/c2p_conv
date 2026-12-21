@@ -102,17 +102,30 @@ impl AppState {
         
         let (bytes, new_size) = match self.img_size {
             ImageSize::Fit => {
-                c2p::transform::resize_fit(&bytes, [self.img_data.width() as usize, self.img_data.height() as usize])
+                c2p::transform::resize_fit(
+                    &bytes, 
+                    [self.img_data.width() as usize, self.img_data.height() as usize]
+                )
             }
 
             ImageSize::Stretch => {
-                c2p::transform::resize_stretch(&bytes, [self.img_data.width() as usize, self.img_data.height() as usize])
+                c2p::transform::resize_stretch(
+                    &bytes, 
+                    [self.img_data.width() as usize, self.img_data.height() as usize]
+                )
             }
 
             ImageSize::Custom => {
-                c2p::transform::resize_stretch(&bytes, [self.img_size_custom.x as usize, self.img_size_custom.y as usize])
+                let clamped = [self.img_size_custom.x.min(310.0) as usize, self.img_size_custom.y.min(401.0) as usize];
+                c2p::transform::resize_stretch_custom(
+                    &bytes, 
+                    [self.img_data.width() as usize, self.img_data.height() as usize], 
+                    clamped
+                )
             }
         };
+
+        println!("{:?}", new_size);
         
         let bytes = c2p::convert::compress(&bytes);
 
