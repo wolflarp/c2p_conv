@@ -27,7 +27,7 @@ struct AppState {
     img_data: RgbImage,
     img_handle: Option<TextureHandle>,
     img_size: ImageSize,
-    img_size_custom: [usize; 2],
+    img_size_custom: Size,
 
     direct_save_info_open: bool, // nice name
 }

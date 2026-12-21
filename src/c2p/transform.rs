@@ -1,7 +1,9 @@
-pub const MAX_RESOLUTION: [usize; 2] = [310, 401];
+use crate::Size;
+
+pub const MAX_RESOLUTION: Size = [310, 401];
 
 /// new_size MUST be below or equal to [310, 401]
-pub fn resize_stretch_custom(rgb565: &[u8], src_size: [usize; 2], new_size: [usize; 2]) -> (Vec<u8>, [usize; 2]) {
+pub fn resize_stretch_custom(rgb565: &[u8], src_size: Size, new_size: Size) -> (Vec<u8>, Size) {
     if src_size[0] <= new_size[0] && src_size[1] <= new_size[1] {
         return (rgb565.to_vec(), src_size);
     }
@@ -27,7 +29,7 @@ pub fn resize_stretch_custom(rgb565: &[u8], src_size: [usize; 2], new_size: [usi
     (out, new_size)
 }
 
-pub fn resize_stretch(rgb565: &[u8], src_size: [usize; 2]) -> (Vec<u8>, [usize; 2]) {
+pub fn resize_stretch(rgb565: &[u8], src_size: Size) -> (Vec<u8>, Size) {
     if src_size[0] <= MAX_RESOLUTION[0] && src_size[1] <= MAX_RESOLUTION[1] {
         return (rgb565.to_vec(), src_size);
     }
@@ -53,7 +55,7 @@ pub fn resize_stretch(rgb565: &[u8], src_size: [usize; 2]) -> (Vec<u8>, [usize; 
     (out, MAX_RESOLUTION)
 }
 
-pub fn resize_fit(rgb565: &[u8], src_size: [usize; 2]) -> (Vec<u8>, [usize; 2]) {
+pub fn resize_fit(rgb565: &[u8], src_size: Size) -> (Vec<u8>, Size) {
     if src_size[0] <= MAX_RESOLUTION[0] && src_size[1] <= MAX_RESOLUTION[1] {
         return (rgb565.to_vec(), src_size);
     }
