@@ -6,12 +6,30 @@ pub enum ImageSize {
     Custom
 }
 
+#[derive(Default, PartialEq, Eq, Clone, Copy)]
+pub enum CompressionLevel {
+    Fast,
+    #[default]
+    Balanced,
+    Best
+}
+
 impl From<ImageSize> for String {
     fn from(value: ImageSize) -> Self {
         match value {
             ImageSize::Fit       => String::from("Fit (borders)"),
             ImageSize::Stretch   => String::from("Stretch"),
             ImageSize::Custom    => String::from("Custom")
+        }
+    }
+}
+
+impl From<CompressionLevel> for String {
+    fn from(value: CompressionLevel) -> Self {
+        match value {
+            CompressionLevel::Fast      => String::from("Fast"),
+            CompressionLevel::Balanced  => String::from("Balanced"),
+            CompressionLevel::Best      => String::from("Best")
         }
     }
 }
