@@ -1,6 +1,6 @@
 pub mod settings_window;
 
-use crate::{Size, enums::ImageSize};
+use crate::{Size, enums::{CompressionLevel, ImageSize}};
 
 #[derive(Default)]
 pub struct Settings {
@@ -8,6 +8,8 @@ pub struct Settings {
 
     pub img_size: ImageSize,
     pub img_size_custom: Size,
+
+    pub compression_level: CompressionLevel
 }
 
 impl Settings {

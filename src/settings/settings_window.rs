@@ -17,6 +17,7 @@ impl settings::Settings {
                 5.0;
                 
             image_options::size(self, img_data, ui);
+            image_options::compression(self, ui);
         });
     }
 }

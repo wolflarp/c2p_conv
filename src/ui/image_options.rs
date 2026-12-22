@@ -1,7 +1,7 @@
 use eframe::egui::{ComboBox, Slider, Ui, Widget};
 use image::RgbImage;
 
-use crate::{enums::ImageSize, settings::Settings};
+use crate::{enums::{CompressionLevel, ImageSize}, settings::Settings};
 
 pub fn size(settings: &mut Settings, img_data: &RgbImage, ui: &mut Ui) {
     ComboBox::new("size_combo", "Image size")
@@ -19,4 +19,14 @@ pub fn size(settings: &mut Settings, img_data: &RgbImage, ui: &mut Ui) {
         Slider::new(&mut settings.img_size_custom[0], 1..=x_max).ui(ui);
         Slider::new(&mut settings.img_size_custom[1], 1..=y_max).ui(ui);
     }
+}
+
+pub fn compression(settings: &mut Settings, ui: &mut Ui) {
+    ComboBox::new("compression_combo", "Compression level")
+        .selected_text(String::from(settings.compression_level))
+        .show_ui(ui, |ui| {
+            for level in [CompressionLevel::Fast, CompressionLevel::Balanced, CompressionLevel::Best] {
+                ui.selectable_value(&mut settings.compression_level, level, String::from(level));
+            }
+        });
 }
