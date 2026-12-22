@@ -135,7 +135,7 @@ impl AppState {
 
         println!("{:?}", new_size);
         
-        let bytes = c2p::convert::compress(&bytes);
+        let bytes = c2p::convert::compress(&bytes, self.settings.compression_level);
 
         let mut file = File::create(path).expect("couldnt create file");
 

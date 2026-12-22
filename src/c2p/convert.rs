@@ -1,4 +1,6 @@
-use flate2::{Compression, FlushCompress};
+use flate2::{FlushCompress};
+
+use crate::enums::CompressionLevel;
 
 pub fn to_rgb565(rgb32: &[u8]) -> Vec<u8> {
     let mut out: Vec<u8> = vec![];
@@ -18,10 +20,10 @@ pub fn to_rgb565(rgb32: &[u8]) -> Vec<u8> {
     out
 }
 
-pub fn compress(rgb565: &[u8]) -> Vec<u8> {
+pub fn compress(rgb565: &[u8], level: CompressionLevel) -> Vec<u8> {
     let mut buf: Vec<u8> = Vec::with_capacity(rgb565.len() + 32);
     
-    flate2::Compress::new(Compression::fast(), true).compress_vec(rgb565, &mut buf, FlushCompress::Finish)
+    flate2::Compress::new(level.into(), true).compress_vec(rgb565, &mut buf, FlushCompress::Finish)
         .expect("compression failed");
 
     buf
