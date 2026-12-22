@@ -16,10 +16,9 @@ pub(super) fn load(app: &mut AppState, ui: &mut Ui) {
 
 pub(super) fn save(app: &mut AppState, ui: &mut Ui) {
     ui.add_enabled_ui(!app.path_invalid && app.path_validated_once && app.path_loaded_once, |ui| {
-            save_norm(app, ui);
-            save_directly(app, ui);
-        },
-    );
+        save_norm(app, ui);
+        save_directly(app, ui);
+    });
 }
 
 fn save_norm(app: &mut AppState, ui: &mut Ui) {
