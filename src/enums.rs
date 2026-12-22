@@ -1,3 +1,5 @@
+use flate2::Compression;
+
 #[derive(Default, PartialEq, Eq, Clone, Copy)]
 pub enum ImageSize {
     #[default]
@@ -30,6 +32,16 @@ impl From<CompressionLevel> for String {
             CompressionLevel::Fast      => String::from("Fast"),
             CompressionLevel::Balanced  => String::from("Balanced"),
             CompressionLevel::Best      => String::from("Best")
+        }
+    }
+}
+
+impl From<CompressionLevel> for Compression {
+    fn from(value: CompressionLevel) -> Self {
+        match value {
+            CompressionLevel::Fast      => Compression::fast(),
+            CompressionLevel::Balanced  => Compression::new(6),
+            CompressionLevel::Best      => Compression::best()
         }
     }
 }
