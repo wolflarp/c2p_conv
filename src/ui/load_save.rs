@@ -1,3 +1,5 @@
+use std::{ffi::OsStr, path::{Path, PathBuf}};
+
 use eframe::egui::{Align, Button, Layout, Ui, vec2};
 use rfd::FileDialog;
 
@@ -47,16 +49,17 @@ fn save_directly(app: &mut AppState, ui: &mut Ui) {
 
             let button = ui.add_sized(ui.available_size(), Button::new("Save to calculator"));
             if button.clicked() {
-                // yes i know this is a mess please ignore it and yes it overwrites but im lazy
-                if std::fs::exists(r#"D:\Picture\c2p files"#).unwrap_or(false) {
-                    let file_name = app.load_path.split(r#"\"#).last().unwrap_or("output");
-                    let file_name = file_name.split_once(".").unwrap_or((file_name, "")).0;
+                const PICTURE_FOLDER: &str = r#"D:\Picture\c2p files"#;
 
-                    let mut file_path = String::from(r#"D:\Picture\c2p files\"#);
-                    file_path.push_str(file_name);
-                    file_path.push_str(".c2p");
+                if Path::new(PICTURE_FOLDER).is_dir() {
+                    let path = Path::new(&app.load_path);
+                    let file_name = path.file_prefix().unwrap_or(OsStr::new("output"));
 
-                    app.save_image(&file_path);
+                    let file_path = PathBuf::from(PICTURE_FOLDER);
+                    let mut file_path = file_path.join(file_name);
+                    file_path.set_extension("c2p");
+
+                    app.save_image(&file_path.to_string_lossy());
                 } else {
                     println!("calculator not connected or Pictures folder not found");
                 }
