@@ -2,6 +2,7 @@
 
 mod ui;
 mod c2p;
+mod settings;
 pub mod enums;
 
 use std::{fs::File, io::Write};
@@ -14,6 +15,7 @@ use eframe::{
 
 use image::RgbImage;
 use crate::enums::ImageSize;
+use crate::settings::Settings;
 
 pub type Size = [usize; 2];
 
@@ -26,10 +28,10 @@ struct AppState {
 
     img_data: RgbImage,
     img_handle: Option<TextureHandle>,
-    img_size: ImageSize,
-    img_size_custom: Size,
 
     direct_save_info_open: bool, // nice name
+
+    settings: Settings
 }
 
 impl eframe::App for AppState {
@@ -45,7 +47,7 @@ impl eframe::App for AppState {
                 if let Some(tex) = &self.img_handle {
                     let available = [ui.available_width() as usize, ui.available_height() as usize];
 
-                    let size: Size = match self.img_size {
+                    let size: Size = match self.settings.img_size {
                         ImageSize::Fit => { 
                             fill_area([self.img_data.width() as usize, self.img_data.height() as usize], available)
                         },
@@ -55,7 +57,7 @@ impl eframe::App for AppState {
                         }
 
                         ImageSize::Custom => {
-                            fill_area(self.img_size_custom, available)
+                            fill_area(self.settings.img_size_custom, available)
                         }
                     };
 
@@ -70,8 +72,13 @@ impl eframe::App for AppState {
 
 impl AppState {
     pub fn new() -> Self {
-        Self {
+        let settings = Settings {
             img_size_custom: [310, 401],
+            ..Default::default()
+        };
+
+        Self {
+            settings,
             ..Default::default()
         }
     }
@@ -100,7 +107,7 @@ impl AppState {
         let bytes = self.img_data.clone();
         let bytes = c2p::convert::to_rgb565(&bytes.into_raw());
         
-        let (bytes, new_size) = match self.img_size {
+        let (bytes, new_size) = match self.settings.img_size {
             ImageSize::Fit => {
                 c2p::transform::resize_fit(
                     &bytes, 
@@ -116,7 +123,7 @@ impl AppState {
             }
 
             ImageSize::Custom => {
-                let clamped = [self.img_size_custom[0].min(310), self.img_size_custom[1].min(401)];
+                let clamped = [self.settings.img_size_custom[0].min(310), self.settings.img_size_custom[1].min(401)];
 
                 c2p::transform::resize_stretch_custom(
                     &bytes, 
