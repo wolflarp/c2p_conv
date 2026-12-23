@@ -9,8 +9,16 @@ impl Settings {
         if path.is_file() {
             let data = fs::read(&path).unwrap(); // let it crash.
 
-            *self = serde_json::from_slice(&data).unwrap_or(Settings::new());
-            println!("loaded settings from {:?}", path);
+            match serde_json::from_slice(&data) {
+                Ok(settings) => {
+                    *self = settings;
+                    println!("loaded settings from {:?}", path);
+                }
+                Err(err) => {
+                    *self = Settings::new();
+                    println!("invalid settings: {err}; loading defaults");
+                }
+            }
         } else {
             *self = Settings::new();
             println!("couldnt find settings at {:?}; loading defaults", path);
