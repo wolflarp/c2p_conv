@@ -1,4 +1,4 @@
-use flate2::{FlushCompress};
+use flate2::{FlushCompress, Status};
 
 use crate::enums::CompressionLevel;
 
@@ -21,10 +21,14 @@ pub fn to_rgb565(rgb32: &[u8]) -> Vec<u8> {
 }
 
 pub fn compress(rgb565: &[u8], level: CompressionLevel) -> Vec<u8> {
-    let mut buf: Vec<u8> = Vec::with_capacity(rgb565.len() + 32);
+    let mut buf: Vec<u8> = Vec::with_capacity(rgb565.len() + rgb565.len() / 8); // ...glup
     
-    flate2::Compress::new(level.into(), true).compress_vec(rgb565, &mut buf, FlushCompress::Finish)
+    let status = flate2::Compress::new(level.into(), true).compress_vec(rgb565, &mut buf, FlushCompress::Finish)
         .expect("compression failed");
+
+    assert_eq!(status, Status::StreamEnd, "compression failed: stream cut off");
+
+    println!("compressed {}b to {}b", rgb565.len(), buf.len());
 
     buf
 }
