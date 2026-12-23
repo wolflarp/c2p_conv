@@ -52,7 +52,7 @@ fn save_directly(app: &mut AppState, ui: &mut Ui) {
 
                 if Path::new(PICTURE_FOLDER).is_dir() {
                     let path = Path::new(&app.settings.load_path);
-                    let file_name = path.file_prefix().unwrap_or(OsStr::new("output"));
+                    let file_name = path.file_stem().unwrap_or(OsStr::new("output"));
 
                     let file_path = PathBuf::from(PICTURE_FOLDER);
                     let mut file_path = file_path.join(file_name);
