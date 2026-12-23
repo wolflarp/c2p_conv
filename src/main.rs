@@ -101,6 +101,8 @@ impl AppState {
         self.img_data = img_buf;
         self.img_handle = Some(tex);
 
+        settings::helper::validate_custom_img_size(&mut self.settings, &self.img_data);
+
         Ok(())
     }
 

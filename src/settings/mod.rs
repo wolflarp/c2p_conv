@@ -1,5 +1,6 @@
 pub mod settings_window;
 pub mod settings_save_load;
+pub mod helper;
 
 use serde::{Deserialize, Serialize};
 
