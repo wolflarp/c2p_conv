@@ -1,9 +1,13 @@
 pub mod settings_window;
+pub mod settings_save_load;
+
+use serde::{Deserialize, Serialize};
 
 use crate::{Size, enums::{CompressionLevel, ImageSize}};
 
-#[derive(Default)]
+#[derive(Default, Deserialize, Serialize)]
 pub struct Settings {
+    #[serde(skip)]
     pub open: bool,
 
     pub img_size: ImageSize,
@@ -15,6 +19,9 @@ pub struct Settings {
 impl Settings {
     #[allow(dead_code)]
     pub fn new() -> Self {
-        Self { ..Default::default() }
+        Self { 
+            img_size_custom: [310, 401],
+            ..Default::default()
+        }
     }
 }

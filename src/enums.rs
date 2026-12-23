@@ -1,6 +1,7 @@
 use flate2::Compression;
+use serde::{Deserialize, Serialize};
 
-#[derive(Default, PartialEq, Eq, Clone, Copy)]
+#[derive(Default, PartialEq, Eq, Clone, Copy, Deserialize, Serialize)]
 pub enum ImageSize {
     #[default]
     Fit,
@@ -8,7 +9,7 @@ pub enum ImageSize {
     Custom
 }
 
-#[derive(Default, PartialEq, Eq, Clone, Copy)]
+#[derive(Default, PartialEq, Eq, Clone, Copy, Deserialize, Serialize)]
 pub enum CompressionLevel {
     Fast,
     #[default]

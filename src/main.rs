@@ -35,6 +35,9 @@ struct AppState {
 }
 
 impl eframe::App for AppState {
+    fn auto_save_interval(&self) -> core::time::Duration { std::time::Duration::from_secs(15) }
+    fn save(&mut self, _storage: &mut dyn eframe::Storage) { self.settings.save(); }
+
     fn ui(&mut self, ui: &mut eframe::egui::Ui, _frame: &mut eframe::Frame) {
         ui::main_panel::ui(self, ui);
 
@@ -72,10 +75,8 @@ impl eframe::App for AppState {
 
 impl AppState {
     pub fn new() -> Self {
-        let settings = Settings {
-            img_size_custom: [310, 401],
-            ..Default::default()
-        };
+        let mut settings = Settings::new();
+        settings.load();
 
         Self {
             settings,
