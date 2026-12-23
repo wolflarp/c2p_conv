@@ -51,7 +51,7 @@ fn save_directly(app: &mut AppState, ui: &mut Ui) {
                 const PICTURE_FOLDER: &str = r#"D:\Picture\c2p files"#;
 
                 if Path::new(PICTURE_FOLDER).is_dir() {
-                    let path = Path::new(&app.load_path);
+                    let path = Path::new(&app.settings.load_path);
                     let file_name = path.file_prefix().unwrap_or(OsStr::new("output"));
 
                     let file_path = PathBuf::from(PICTURE_FOLDER);

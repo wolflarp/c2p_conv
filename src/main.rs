@@ -21,7 +21,6 @@ pub type Size = [usize; 2];
 
 #[derive(Default)]
 struct AppState {
-    load_path: String,
     path_invalid: bool,
     path_validated_once: bool,
     path_loaded_once: bool,
@@ -74,20 +73,27 @@ impl eframe::App for AppState {
 }
 
 impl AppState {
-    pub fn new() -> Self {
+    pub fn new(ctx: &Context) -> Self {
         let mut settings = Settings::new();
         settings.load();
 
-        Self {
+        let mut app = Self {
             settings,
             ..Default::default()
+        };
+
+        match app.load_image(ctx) {
+            Ok(()) => { app.path_loaded_once = true; app.path_validated_once = true; }
+            Err(_) => { app.settings.load_path.clear(); }
         }
+
+        app
     }
 
     pub fn load_image(&mut self, ctx: &Context) -> Result<(), Box<dyn std::error::Error>> {
-        println!("loading {}", self.load_path);
+        println!("loading {}", self.settings.load_path);
 
-        let img_buf = image::ImageReader::open(&self.load_path)?
+        let img_buf = image::ImageReader::open(&self.settings.load_path)?
             .with_guessed_format()?
             .decode()?
             .to_rgb8();
@@ -181,7 +187,7 @@ fn main() {
         Box::new(|cc| {
             egui_extras::install_image_loaders(&cc.egui_ctx);
 
-            let app = AppState::new();
+            let app = AppState::new(&cc.egui_ctx);
             Ok(Box::new(app))
         })
     ).expect("nooo it fail");

@@ -12,12 +12,12 @@ const DIALOG_FILTER: &[&str] = &[
 ];
 
 pub(super) fn path_field(app: &mut AppState, ui: &mut Ui) {
-    let edit = TextEdit::singleline(&mut app.load_path)
+    let edit = TextEdit::singleline(&mut app.settings.load_path)
         .hint_text("Set load path directly..")
         .ui(ui);
 
-    if edit.lost_focus() && !app.load_path.is_empty() {
-        app.path_invalid = !Path::new(&app.load_path).is_file();
+    if edit.lost_focus() && !app.settings.load_path.is_empty() {
+        app.path_invalid = !Path::new(&app.settings.load_path).is_file();
 
         if !app.path_validated_once {
             app.path_validated_once = !app.path_invalid;
@@ -37,7 +37,7 @@ pub(super) fn browse(app: &mut AppState, ui: &mut Ui) {
 
         match opened {
             Some(path) => {
-                app.load_path = path.to_string_lossy().into_owned();
+                app.settings.load_path = path.to_string_lossy().into_owned();
                 app.path_validated_once = true;
                 app.path_invalid = false;
             }

@@ -11,6 +11,8 @@ pub struct Settings {
     #[serde(skip)]
     pub open: bool,
 
+    pub load_path: String,
+
     pub img_size: ImageSize,
     pub img_size_custom: Size,
 
