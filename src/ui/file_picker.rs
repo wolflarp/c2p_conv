@@ -40,6 +40,7 @@ pub(super) fn browse(app: &mut AppState, ui: &mut Ui) {
                 app.settings.load_path = path.to_string_lossy().into_owned();
                 app.path_validated_once = true;
                 app.path_invalid = false;
+                println!("browse returned {:?}", app.settings.load_path);
             }
             None => {
                 println!("cancelled opening");

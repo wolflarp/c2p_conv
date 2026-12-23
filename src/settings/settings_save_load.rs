@@ -29,7 +29,7 @@ impl Settings {
             let mut file = fs::File::create(&path).unwrap(); // why is everything Option<>
             file.write_all(&data).unwrap();
 
-            println!("saving settings at {:?}", path);
+            println!("saved settings at {:?}", path);
         }
     }
 }

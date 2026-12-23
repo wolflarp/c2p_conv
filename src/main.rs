@@ -83,15 +83,22 @@ impl AppState {
         };
 
         match app.load_image(ctx) {
-            Ok(()) => { app.path_loaded_once = true; app.path_validated_once = true; }
-            Err(_) => { app.settings.load_path.clear(); }
+            Ok(()) => {
+                app.path_loaded_once = true; 
+                app.path_validated_once = true; 
+            }
+
+            Err(_) => { 
+                println!("image at {:?} has been moved or deleted; skipping load", app.settings.load_path);
+                app.settings.load_path.clear(); 
+            }
         }
 
         app
     }
 
     pub fn load_image(&mut self, ctx: &Context) -> Result<(), Box<dyn std::error::Error>> {
-        println!("loading {}", self.settings.load_path);
+        println!("loading image at {}", self.settings.load_path);
 
         let img_buf = image::ImageReader::open(&self.settings.load_path)?
             .with_guessed_format()?
@@ -108,6 +115,8 @@ impl AppState {
         self.img_handle = Some(tex);
 
         settings::helper::validate_custom_img_size(&mut self.settings, &self.img_data);
+
+        println!("loaded image");
 
         Ok(())
     }
@@ -141,8 +150,6 @@ impl AppState {
                 )
             }
         };
-
-        println!("{:?}", new_size);
         
         let bytes = c2p::convert::compress(&bytes, self.settings.compression_level);
 
@@ -155,7 +162,7 @@ impl AppState {
 
         file.write(&c2p::file::footer()).expect("couldnt write file footer");
 
-        println!("saved {:?}", path);
+        println!("saved {:?} @ {}x{}", path, new_size[0], new_size[1]);
     }
 }
 
